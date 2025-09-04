@@ -1,0 +1,191 @@
+﻿@model IEnumerable<InventoryManagement.Models.Inventory>
+
+@{
+    Inventory inventory = new Inventory();
+}
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 200px, 50px; /* 水平间距 20px，垂直间距 0px */
+        width: 100%;
+        td{ border: 1px solid #ccc;}
+
+    }
+
+    #loadUsers {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+</style>
+
+<div class="container">
+    <h6>出库管理</h6>
+    <h4>查看出库明细</h4>
+    <table id="targetTable">
+        <tr>
+            <td>
+                <label for="inputValue">单据编号</label>
+                <input type="text" class="form-control" id="inputValue1" name="input" style="width: 200px; height: 20px;">
+            </td>
+
+            <td>
+                <label for="sourceValue">来源</label>
+                <input type="text" class="form-control" id="sourceInputValue" name="sourceInput" style="width: 150px; height: 20px;">
+            </td>
+
+            <td>
+                <label for="timeValue"></label>
+                <label for="userValue">经手人</label>
+                <select id="userSelectValue" name="userSelectValue">
+                    <option value="userSelectValue">全部人员</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="inboundValue">出库类型</label>
+                <select id="inboundSelectValue" name="inboundSelectValue">
+                    <option value="inboundSelectValue">成品出库</option>
+                </select>
+            </td>
+            <td>
+                <label for="timeValue">时间段</label>
+                <input type="date" id="startDateTime" name="startDateTime" value="@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+            <td>
+                <label for="timeValue"></label>
+                <input type="date" id="endDateTime" name="endDateTime" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="typeValue">型号</label>
+                <input type="text" class="form-control" id="typeInputValue" name="typeInput" value="" style="width: 300px; height: 20px;">
+            </td>
+            <td>
+                <label for="productValue">商品分类</label>
+                <input type="text" class="form-control" id="productInputValue" name="productInput" style="width: 150px; height: 20px;">
+            </td>
+            <td>
+                <div class="mb-3">
+                    <label for="companytype">所属公司</label>
+                    <select id="companytypeValue" name="companytype">
+                        <option>杭州和华电气工程有限公司</option>
+                        <option>浙江德源智能制造科技股份有限公司</option>
+                    </select>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <button type="button" id="loadUsers">查询</button>
+            </td>
+    </table>
+</div>
+
+
+<table id="table" class="table">
+    <thead>
+        <tr>
+            <th style="background-color: cornflowerblue;">单据编号</th>
+            <th style="background-color: cornflowerblue;">品名</th>
+            <th style="background-color: cornflowerblue;">型号</th>
+            <th style="background-color: cornflowerblue;">来源</th>
+            <th style="background-color: cornflowerblue;">出库数量</th>
+            <th style="background-color: cornflowerblue;">金额</th>
+            <th style="background-color: cornflowerblue;">出库日期</th>
+            <th style="background-color: cornflowerblue;">出库类型</th>
+            <th style="background-color: cornflowerblue;">申请人</th>
+            <th style="background-color: cornflowerblue;">所属公司</th>
+        </tr>
+    <tbody id="userTableBody"></tbody>
+
+</table>
+
+@section Scripts {
+    <script>
+            document.getElementById('loadUsers').addEventListener('click', function () {
+
+            const name = document.getElementById('inputValue1').value;
+            const startDate =  document.getElementById('startDateTime').value;
+            const endDate =  document.getElementById('endDateTime').value;
+            const specs =  document.getElementById('typeInputValue').value;
+            const companytype =  document.getElementById('companytypeValue').value;
+
+
+            // 定义请求的 URL
+            const url = '/Outbound/GetAllDetails';
+            //const url = '/Outbound/GetAllSummary';
+            //const url = '/Inventory/Index';
+            const data = {
+            Receiptno: name,
+            StartDate:startDate,
+            EndDate:endDate,
+            Specs: specs,
+            CompanyType:companytype,
+            Type:"成品出库"
+        };
+
+            // 配置请求选项
+            const options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                // 这里可以根据需要设置请求体
+                body: JSON.stringify(data)
+            };
+
+            // 发起 POST 请求
+            fetch(url, options)
+              .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+             .then(data => {
+                    var tableBody = document.getElementById('table').getElementsByTagName('tbody')[0];
+                    tableBody.innerHTML = '';
+                    data.forEach(book => {
+                        var row = tableBody.insertRow();
+                        var receiptnoCell = row.insertCell();
+                        var productnameCell = row.insertCell();
+                        var producttypeCell = row.insertCell();
+                        var companyCell = row.insertCell();
+                        var inamountCell = row.insertCell();
+                        var inquantityCell = row.insertCell();
+                        var dateCell = row.insertCell();
+                        var intypeCell = row.insertCell();
+                        var applicantCell = row.insertCell();
+                        var companytypeCell = row.insertCell();
+
+                        productnameCell.textContent = book.material;
+                        producttypeCell.textContent = book.specs;
+                        companyCell.textContent = book.company;
+                        inquantityCell.textContent = book.outamount;
+                        inamountCell.textContent = book.outquantity;
+                        dateCell.textContent = book.date;
+                        intypeCell.textContent = "成品出库";
+                        applicantCell.textContent = "沈耀亮";
+                        companytypeCell.textContent = book.companyType;
+
+                        var link = document.createElement('a');
+                        link.href = `/Outbound/Details/${book.receiptno}`;
+                        link.textContent = book.receiptno;
+                        receiptnoCell.appendChild(link);
+                    });
+                })
+              .catch(error => {
+                    console.error('请求出错:', error);
+                });
+        });
+    </script>
+}
+
+
+

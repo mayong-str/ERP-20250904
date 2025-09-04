@@ -1,0 +1,443 @@
+﻿@model IEnumerable<InventoryManagement.Models.Inventory>
+
+@{
+    Inventory inventory = new Inventory();
+}
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 20px 10px; /* 水平间距 20px，垂直间距 10px */
+        width: 100%;
+    }
+
+        #targetTable td {
+            border: 1px solid #ccc;
+            padding: 8px;
+        }
+
+    #loadUsers {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+
+    .pagination {
+        display: flex;
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+        justify-content: center;
+    }
+
+        .pagination li {
+            margin: 0 5px;
+        }
+
+        .pagination a {
+            display: block;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #007bff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+            .pagination a.active {
+                background-color: #007bff;
+                color: white;
+                border-color: #007bff;
+            }
+
+            .pagination a:hover:not(.active) {
+                background-color: #ddd;
+            }
+
+            .pagination a.disabled {
+                color: #6c757d;
+                pointer-events: none;
+                background-color: #fff;
+                border-color: #ddd;
+            }
+</style>
+
+<div class="container">
+    <h6>入库管理</h6>
+    <h4>查看入库明细</h4>
+    <table id="targetTable">
+        <tr>
+            <td>
+                <label for="inputValue1">单据编号</label>
+                <input type="text" class="form-control" id="inputValue1" name="input" style="width: 200px; height: 20px;">
+            </td>
+
+            <td>
+                <label for="sourceInputValue">来源</label>
+                <input type="text" class="form-control" id="sourceInputValue" name="sourceInput" style="width: 150px; height: 20px;">
+            </td>
+
+            <td>
+                <label for="userSelectValue">经手人</label>
+                <select id="userSelectValue" name="userSelectValue">
+                    <option value="userSelectValue">全部人员</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="inboundSelectValue">入库类型</label>
+                <select id="inboundSelectValue" name="inboundSelectValue">
+                    <option value="inboundSelectValue">成品入库</option>
+                </select>
+            </td>
+            <td>
+                <label for="startDateTime">时间段</label>
+                <input type="date" id="startDateTime" name="startDateTime" value="@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+            <td>
+                <label for="endDateTime"></label>
+                <input type="date" id="endDateTime" name="endDateTime" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label for="typeInputValue">型号</label>
+                <input type="text" class="form-control" id="typeInputValue" name="typeInput" value="" style="width: 300px; height: 20px;">
+            </td>
+            <td>
+                <div class="mb-3">
+                    <label for="companytypeValue">所属公司</label>
+                    <select id="companytypeValue" name="companytype">
+                        <option>杭州和华电气工程有限公司</option>
+                        <option>浙江德源智能制造科技股份有限公司</option>
+                    </select>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <button type="button" id="loadUsers">查询</button>
+            </td>
+            <td>
+                <!-- 导出Excel按钮 -->
+                <button type="button" id="exportBtn" style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">导出Excel</button>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- 分页信息显示 -->
+<div class="container mt-3">
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <span id="paginationInfo">显示 0-0 条，共 0 条</span>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <span style="font-weight: bold; color: #2c3e50;">
+                总入库数量：<span id="totalInquantity">0</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<table id="table" class="table">
+    <thead>
+        <tr>
+            <th style="background-color: cornflowerblue;">单据编号</th>
+            <th style="background-color: cornflowerblue;">品名</th>
+            <th style="background-color: cornflowerblue;">型号</th>
+            <th style="background-color: cornflowerblue;">来源</th>
+            <th style="background-color: cornflowerblue;">入库数量</th>
+            <th style="background-color: cornflowerblue;">金额</th>
+            <th style="background-color: cornflowerblue;">人库日期</th>
+            <th style="background-color: cornflowerblue;">人库类型</th>
+            <th style="background-color: cornflowerblue;">申请人</th>
+            <th style="background-color: cornflowerblue;">所属公司</th>
+        </tr>
+    </thead>
+    <tbody id="userTableBody"></tbody>
+</table>
+
+<!-- 分页控件 -->
+<ul class="pagination" id="paginationControls"></ul>
+
+@section Scripts {
+    <script>
+         // 绑定导出按钮事件
+        $('#exportBtn').click(function() {
+            exportToExcel();
+        });
+
+        function exportToExcel() {
+            // 获取当前筛选条件
+            const filterData = {
+                P29: $('#inputValue1').val() || '',
+                StartDate: $('#startDateTime').val() || '',
+                EndDate: $('#endDateTime').val() || '',
+                CompanyType: $('#companytypeValue').val() || '',
+                ProductFlgValue: $('#productFlgValue').val() || '',
+            };
+
+            // 创建表单提交数据到后端导出接口
+            const form = $('<form>')
+                .attr('method', 'post')
+                .attr('action', '/Inbound/ExportToExcel');
+
+            // 添加所有筛选条件
+            $.each(filterData, function(key, value) {
+                $('<input>')
+                    .attr('type', 'hidden')
+                    .attr('name', key)
+                    .val(value)
+                    .appendTo(form);
+            });
+
+            // 提交表单并移除
+            form.appendTo('body').submit().remove();
+        }
+        // 分页参数
+        let currentPage = 1;
+        const pageSize = 50; // 每页显示50条记录
+        let totalRecords = 0;
+        let totalPages = 0;
+
+        document.getElementById('loadUsers').addEventListener('click', function () {
+            currentPage = 1; // 重置为第一页
+            loadData();
+        });
+
+        // 加载数据函数
+        function loadData() {
+            const name = document.getElementById('inputValue1').value;
+            const startDate = document.getElementById('startDateTime').value;
+            const endDate = document.getElementById('endDateTime').value;
+            const specs = document.getElementById('typeInputValue').value;
+            const companytype = document.getElementById('companytypeValue').value;
+
+            // 定义请求的 URL
+            const url = `/Inbound/GetAllDetails2_1?pageNumber=${currentPage}`;
+            const data = {
+                P28: name,
+                StartDate: startDate,
+                EndDate: endDate,
+                P5: specs,
+                CompanyType: companytype,
+                Type: "成品入库",
+            };
+
+            // 配置请求选项
+            const options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify(data)
+            };
+
+        // 发起 POST 请求
+        fetch(url, options)
+            .then(response => {
+                if (!response.ok) {
+                    // 根据HTTP状态码返回更具体的错误信息
+                    if (response.status === 404) {
+                        throw new Error('请求的接口不存在');
+                    } else if (response.status === 500) {
+                        throw new Error('服务器内部错误');
+                    } else if (response.status === 403) {
+                        throw new Error('没有权限访问该资源');
+                    } else {
+                        throw new Error(`网络响应异常 (状态码: ${response.status})`);
+                    }
+                }
+                return response.json();
+            })
+            .then(result => {
+                    console.log("后端返回的完整数据：", result);
+                // 检查后端返回的业务错误
+                if (result.code && result.code !== 200) {
+                    throw new Error(result.message || '获取数据失败');
+                }
+
+                const data = result.data || [];
+                totalRecords = result.totalCount  || 0;
+                totalPages = Math.ceil(totalRecords / pageSize);
+
+                    // 更新汇总值（关键：显示总入库数量）
+                        console.log("后端返回的汇总数据：", result.totalInquantity);
+                        const totalInquantity = result.totalInquantity || 0;
+
+                        document.getElementById('totalInquantity').textContent = `${totalInquantity}`;
+
+                updateTable(data);
+                updatePaginationInfo();
+                renderPagination();
+            })
+            .catch(error => {
+                console.error('请求出错:', error);
+                // 显示具体的错误信息
+                alert(`加载数据失败: ${error.message}\n请稍后重试`);
+
+                // 可以在这里添加错误状态下的UI处理，比如显示空状态
+                const tableBody = document.getElementById('userTableBody');
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align:center;color:#ff0000;">
+                            加载失败: ${error.message}
+                        </td>
+                    </tr>
+                `;
+                // 清空分页控件
+                document.getElementById('paginationControls').innerHTML = '';
+                document.getElementById('paginationInfo').textContent = '加载数据失败';
+            });
+        }
+
+        // 更新表格数据
+        function updateTable(data) {
+            var tableBody = document.getElementById('userTableBody');
+            tableBody.innerHTML = '';
+
+            if (data.length === 0) {
+                var emptyRow = tableBody.insertRow();
+                var cell = emptyRow.insertCell(0);
+                cell.colSpan = 10;
+                cell.textContent = '没有找到匹配的数据';
+                cell.style.textAlign = 'center';
+                return;
+            }
+           
+            data.forEach(book => {
+
+                var row = tableBody.insertRow();
+                // 单据编号（带链接）
+                var receiptnoCell = row.insertCell();
+                // var link = document.createElement('a');
+                // link.href = `/Inbound/Details2?receiptno=${book.receiptno}&companytype=${book.companytype}`;
+                // link.textContent = book.receiptno;
+                // receiptnoCell.appendChild(link);
+                receiptnoCell.textContent = book.receipt || '';
+
+                // 其他单元格
+                var productnameCell = row.insertCell();
+                productnameCell.textContent = book.materialName || '';
+
+                var producttypeCell = row.insertCell();
+                producttypeCell.textContent = book.specification || '';
+
+                var companyCell = row.insertCell();
+                companyCell.textContent = '制造部' || '';
+
+                var inquantityCell = row.insertCell();
+                inquantityCell.textContent = book.totalStock || '0';
+
+                var inamountCell = row.insertCell();
+                inamountCell.textContent = book.stockAmount || '0';
+
+                var dateCell = row.insertCell();
+                var link = document.createElement('a');
+                link.href = `/Inbound/Details2?Date=${book.date}&companytype=${book.companyType}`;
+                link.textContent = book.date;
+                dateCell.appendChild(link);
+                // dateCell.textContent = book.date;
+
+                var intypeCell = row.insertCell();
+                intypeCell.textContent = "成品入库";
+
+                var applicantCell = row.insertCell();
+                applicantCell.textContent = "沈耀亮";
+
+                var companytypeCell = row.insertCell();
+                companytypeCell.textContent = book.companyType || '';
+            });
+
+        }
+
+        // 更新分页信息
+        function updatePaginationInfo() {
+            const startRecord = totalRecords > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+            const endRecord = Math.min(currentPage * pageSize, totalRecords);
+            document.getElementById('paginationInfo').textContent =
+                `显示 ${startRecord}-${endRecord} 条，共 ${totalRecords} 条`;
+
+        }
+
+                function renderPagination() {
+            const paginationContainer = document.getElementById('paginationControls');
+            paginationContainer.innerHTML = '';
+
+            // 上一页按钮
+            const prevLi = document.createElement('li');
+            const prevLink = document.createElement('a');
+            prevLink.href = '#';
+            prevLink.textContent = '上一页';
+            // 正确处理禁用状态
+            if (currentPage === 1) {
+                prevLink.classList.add('disabled');
+            }
+            prevLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadData();
+                }
+            });
+            prevLi.appendChild(prevLink);
+            paginationContainer.appendChild(prevLi);
+
+            // 页码按钮（只显示当前页附近的页码）
+            const visiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(visiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + visiblePages - 1);
+
+            if (endPage - startPage + 1 < visiblePages) {
+                startPage = Math.max(1, endPage - visiblePages + 1);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = '#';
+                link.textContent = i;
+                if (i === currentPage) {
+                    link.classList.add('active');
+                }
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    loadData();
+                });
+                li.appendChild(link);
+                paginationContainer.appendChild(li);
+            }
+
+            // 下一页按钮
+            const nextLi = document.createElement('li');
+            const nextLink = document.createElement('a');
+            nextLink.href = '#';
+            nextLink.textContent = '下一页';
+            // 正确处理禁用状态
+            if (currentPage === totalPages) {
+                nextLink.classList.add('disabled');
+            }
+            nextLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    loadData();
+                }
+            });
+            nextLi.appendChild(nextLink);
+            paginationContainer.appendChild(nextLi);
+        }
+
+        // 页面加载时默认加载第一页数据
+        window.addEventListener('load', function() {
+            loadData();
+        });
+    </script>
+}

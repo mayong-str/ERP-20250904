@@ -1,0 +1,153 @@
+﻿@model IEnumerable<InventoryManagement.Models.Inventory>
+@{
+    Inventory inventory = new Inventory();
+}
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 200px, 50px; /* 水平间距 20px，垂直间距 0px */
+        width: 100%;
+        td{ border: 1px solid #ccc;}
+    }
+
+    #loadUsers {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+</style>
+
+<div class="container">
+    <h6>库存管理</h6>
+    <h4>出入库明细</h4>
+    <form>
+        <table id="targetTable">
+            <tr>
+                <th colspan="3" style="background-color: cornflowerblue;">出入库明细查询</th>
+            <tr>
+                <td>
+                    <label for="inputValue">商品型号</label>
+                    <input type="text" class="form-control" id="inputValue1" name="input" style="width: 150px; height: 20px;">
+                </td>
+
+                <td>
+                    <label for="outValue">出入库类型</label>
+                    <select id="outstoreValue" name="outstoreValue">
+                        <option value=""> </option>
+                        <option value="instoreValue1">成品入库</option>
+                        <option value="outstoreValue2">成品出库</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label for="timeValue">时间段</label>
+                    <input type="date" id="startDateTime" name="startDateTime" value="@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")" class="form-control" />
+                </td>
+                <td>
+                    <label for="timeValue"></label>
+                    <input type="date" id="endDateTime" name="endDateTime" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" />
+                </td>
+            </tr>
+           
+            <tr>
+                <td>
+                    <button type="button" id="loadUsers">查询</button>
+                </td>
+        </table>
+    </form>
+
+</div>
+@* <button id="printButton" onclick="window.print()">打印</button> *@
+
+<table id="table" class="table">
+    <thead>
+        <tr>
+            <th style="background-color: cornflowerblue;">日期</th>
+            <th style="background-color: cornflowerblue;">品名</th>
+            <th style="background-color: cornflowerblue;">型号</th>
+            <th style="background-color: cornflowerblue;">单据编号</th>
+            <th style="background-color: cornflowerblue;">出入类型</th>
+            <th style="background-color: cornflowerblue;">仓库名称</th>
+            <th style="background-color: cornflowerblue;">数量</th>
+            <th style="background-color: cornflowerblue;">客户名称</th>
+            <th style="background-color: cornflowerblue;">经手人</th>
+        </tr>
+    <tbody id="userTableBody"></tbody>
+
+</table>
+
+@section Scripts {
+    <script>
+            document.getElementById('loadUsers').addEventListener('click', function () {
+
+            const specs = document.getElementById('inputValue1').value;
+            const type = document.getElementById('outstoreValue').value;
+            const startDate =  document.getElementById('startDateTime').value;
+            const endDate =  document.getElementById('endDateTime').value;
+            // 定义请求的 URL
+            const url = '/InOutDetails/GetAll';
+             const data = {
+            Specs: specs,
+            Type: type,
+            StartDate: startDate,
+            EndDate: endDate,
+        };
+
+            // 配置请求选项
+            const options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                // 这里可以根据需要设置请求体
+                body: JSON.stringify(data)
+            };
+
+            // 发起 POST 请求
+            fetch(url, options)
+              .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应异常');
+                    }
+                    return response.json();
+                })
+             .then(data => {
+                    var tableBody = document.getElementById('table').getElementsByTagName('tbody')[0];
+                    tableBody.innerHTML = '';
+                    data.forEach(book => {
+                        var row = tableBody.insertRow();
+                        var dateCell = row.insertCell();
+                        var productnameCell = row.insertCell();
+                        var producttypeCell = row.insertCell();
+                        var receiptnoCell = row.insertCell();
+                        var inouttypeCell = row.insertCell();
+                        var storenaeCell = row.insertCell();
+                        var qualityCell = row.insertCell();
+                        var usrenameCell = row.insertCell();
+                        var jsrCell = row.insertCell();
+
+                        dateCell.textContent = book.date;
+                        productnameCell.textContent = book.material;
+                        producttypeCell.textContent = book.specs;
+                        receiptnoCell.textContent = book.receiptno;
+                        inouttypeCell.textContent = book.type;
+                        storenaeCell.textContent = "成品仓库";
+                        qualityCell.textContent = book.inquantity;
+                        usrenameCell.textContent =  book.company;
+                        jsrCell.textContent = "沈耀亮";
+                        
+                    });
+                })
+              .catch(error => {
+                    console.error('请求出错:', error);
+                });
+        });
+    </script>
+}
+
+
+

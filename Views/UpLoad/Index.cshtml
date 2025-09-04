@@ -1,0 +1,192 @@
+﻿@{
+    ViewBag.Title = "上传 Excel 文件并选择年月";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  @*   <div class="container mt-5">
+        @using (Html.BeginForm("Index", "ImportExcel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <table>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择 Excel 文件</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="selectedMonth" class="form-label">选择年月</label>
+                            <input type="month" class="form-control" id="selectedMonth" name="selectedMonth" value=@DateTime.Now.ToString("yyyy-MM")>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+            
+            
+            <button type="submit" class="btn btn-primary">导入</button>
+        }
+        @if (ViewBag.Message != null)
+        {
+            <script>
+                showAlert('@ViewBag.Message', @ViewBag.IsSuccess);
+            </script>
+        }
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> *@
+
+
+
+    <div class="container mt-5">
+        @using (Html.BeginForm("TicketIndex", "ImportExcel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <table>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择 产值取数 文件</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="selectedMonth" class="form-label">选择年月</label>
+                            <input type="month" class="form-control" id="selectedMonth" name="selectedMonth" value=@DateTime.Now.ToString("yyyy-MM")>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+
+
+            <button type="submit" class="btn btn-primary">导入</button>
+        }
+        @if (ViewBag.Message != null)
+        {
+            <script>
+                showAlert('@ViewBag.Message', @ViewBag.IsSuccess);
+            </script>
+        }
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+    <div class="container mt-5">
+        @using (Html.BeginForm("WarehouseIndex", "ImportExcel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <table>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择 仓存 文件</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="selectedMonth" class="form-label">选择年月</label>
+                            <input type="month" class="form-control" id="selectedMonth" name="selectedMonth" value=@DateTime.Now.ToString("yyyy-MM")>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+
+
+            <button type="submit" class="btn btn-primary">导入</button>
+        }
+        @if (ViewBag.Message != null)
+        {
+            <script>
+                showAlert('@ViewBag.Message', @ViewBag.IsSuccess);
+            </script>
+        }
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="container mt-5">
+        @using (Html.BeginForm("DirectorIndex", "ImportExcel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <table>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择 商品目录 文件</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <button type="submit" class="btn btn-primary">导入</button>
+        }
+        @if (ViewBag.Message != null)
+        {
+            <script>
+                showAlert('@ViewBag.Message', @ViewBag.IsSuccess);
+            </script>
+        }
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="container mt-5">
+        @using (Html.BeginForm("ProductMarkingIndex", "ImportExcel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <table>
+                <tr>
+                    <td>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择 成品标识 文件</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx,.xls">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <button type="submit" class="btn btn-primary">导入</button>
+        }
+        @if (ViewBag.Message != null)
+        {
+            <script>
+                showAlert('@ViewBag.Message', @ViewBag.IsSuccess);
+            </script>
+        }
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>    

@@ -1,0 +1,214 @@
+﻿@model IEnumerable<InventoryManagement.Models.Inventory>
+@{
+    var count = 0;
+    var firstInventory = Model.FirstOrDefault();
+}
+<head>
+    <link rel="stylesheet" href="~/css/styles.css">
+</head>
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 200px, 50px; /* 水平间距 20px，垂直间距 50px */
+        width: 100%;
+        text-align: center;
+    }
+
+    #printButton
+    {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+
+    .text-left {
+        text-align: left !important; /* 指定列内容居左 */
+    }
+
+    .text-left {
+        text-align: center; /* 指定列内容居左 */
+    }
+</style>
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        word-wrap: break-word;
+    }
+
+        /* 设置列宽 */
+        th:nth-child(1), td:nth-child(1) {
+            width: 7%;
+        }
+
+        th:nth-child(2), td:nth-child(2) {
+            width: 25%;
+        }
+
+        th:nth-child(3), td:nth-child(3) {
+            width: 15%;
+        }
+
+        th:nth-child(4), td:nth-child(4) {
+            width: 7%;
+        }
+
+        th:nth-child(5), td:nth-child(5) {
+            width: 12%;
+        }
+
+        th:nth-child(6), td:nth-child(6) {
+            width: 10%;
+        }
+</style>
+<style>
+    /* 使用 Flexbox */
+    .flex-container {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+    .flex-right-container1 {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .input-table-spacing {
+        margin-bottom: 20px;
+    }
+</style>
+
+
+<script>
+    function printAndHideButton() {
+    // 获取打印按钮元素
+    const printButton = document.getElementById('printButton');
+    // 隐藏按钮
+    printButton.style.display = 'none';
+    // 触发打印功能
+    window.print();
+    // 若需要在打印完成后恢复按钮显示，可以取消注释下面这行代码
+    // printButton.style.display = 'block';
+    }
+</script>
+<script>
+    // 监听打印前事件
+    window.addEventListener('beforeprint', function () {
+        // 隐藏打印时要隐藏的元素
+        document.getElementById('printButton').style.display = 'none';
+    });
+
+    // 监听打印后事件
+    window.addEventListener('afterprint', function () {
+        // 恢复打印时要隐藏的元素为显示状态
+        document.getElementById('printButton').style.display = 'block';
+    });
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<h4 class="text-center my-1" style="font-size: 15px; font-weight: normal;">@firstInventory.CompanyType</h4>
+<h4 class="text-center my-1; input-table-spacing" style="font-size: 15px; font-weight: normal;">成品出库单</h4>
+
+<body class="p-8">
+    <div class="flex justify-between items-center">
+        <div class="flex items-center">
+            <label for="input10"  style="width:60px">客户名称：</label>
+            <input type="text" id="input10" value="@firstInventory.Company" style="border:none !important; width:220px;">
+        </div>
+        <div class="flex items-center">
+            <label for="input11" style="width:60px">单据编号：</label>
+            <input type="text" id="input11"  value="@firstInventory.Receiptno" style=" border:none !important;width:120px;">
+        </div>
+        <div class="flex items-center">
+            <label for="input12" style="width:60px">发货日期：</label>
+            <input type="text" id="input12"  value="@firstInventory.Date" style=" border:none !important; width:120px;">
+        </div>
+    </div>
+    <div class="flex justify-between items-center">
+        <div class="flex items-center">
+            <label for="input13" class="input-table-spacing" style="width:60px">收货地址：</label>
+            <input type="text" id="input13" class="input-table-spacing" value="*************" style="border:none !important; width:220px;">
+        </div>
+        <div class="flex items-center">
+            <label for="input14" class="input-table-spacing" style="width:60px">收 货 人 ：</label>
+            <input type="text" id="input14" class="input-table-spacing" value="***" style=" border:none !important;width:120px;">
+        </div>
+        <div class="flex items-center">
+            <label for="input15" class="input-table-spacing" style="width:60px">联系电话：</label>
+            <input type="text" id="input15" class="input-table-spacing" value="***********" style=" border:none !important; width:120px;">
+        </div>
+    </div>
+</body>
+<table class="table" id="targetTable" style="border-collapse: collapse" ;>
+    <thead>
+        <tr>
+            <th style="border: 1px solid; font-weight: normal;">序号</th>
+            <th style="border: 1px solid; font-weight: normal;">品名</th>
+            <th style="border: 1px solid; font-weight: normal;">型号/规格</th>
+            <th style="border: 1px solid; font-weight: normal;">单位</th>
+            <th style="border: 1px solid; font-weight: normal;">发货数量</th>
+            <th style="border: 1px solid; font-weight: normal;">备注</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var product in Model)
+        {
+            count++;
+            <tr>
+                <td style="border: 1px solid black;">@count</td>
+                <td class="text-left" style="border: 1px solid black;">@product.Material</td>
+                <td class="text-left" style="border: 1px solid black;">@product.Specs</td>
+                <td style="border: 1px solid black;">@product.Unit</td>
+                <td style="border: 1px solid black;">@product.Outquantity</td>
+                @*  <td>@product.Inquantity</td> *@
+                <td style="border: 1px solid black;"></td>
+            </tr>
+        }
+
+    </tbody>
+    <thead>
+        <tr>
+            <td class="text-center" style="border: 1px solid black;">合计：</td>
+            <td style="border: 1px solid black;"></td>
+            <td style="border: 1px solid black;"></td>
+            <td style="border: 1px solid black;"></td>
+            <td style="border: 1px solid black;"></td>
+            <td style="border: 1px solid black;"></td>
+        </tr>
+        <tr>
+            <td class="text-center" style="border: 1px solid black;">附：</td>
+            <td style="border: 1px solid black;" colspan="5"></td>
+        </tr>
+        <tr>
+            <td class="text-center" style="border: 1px solid black;">说明：</td>
+            <td style="border: 1px solid black;" colspan="5"></td>
+        </tr>
+    </thead>
+
+</table>
+<body class="p-8">
+    <div class="flex justify-between items-center">
+        <div class="flex items-center">
+            <label for="input10" class="mr-2">签收人：</label>
+        </div>
+        <div class="flex items-center">
+            <label for="input11" class="mr-2">签收意见：</label>
+        </div>
+        <div class="flex items-center">
+            <button id="printButton" onclick="window.print()">打印</button>
+        </div>
+    </div>
+</body>
+<div>
+    @*  <a asp-action="Index">返回列表</a> *@
+</div>

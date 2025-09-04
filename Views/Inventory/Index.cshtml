@@ -1,0 +1,358 @@
+﻿@model InventoryManagement.Models.PaginationViewModel<InventorySummary>
+@{
+    ViewData["Title"] = "库存汇总";
+}
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 200px, 50px; /* 水平间距 20px，垂直间距 0px */
+        width: 100%;
+        td{
+        border: 1px solid #ccc;
+    }
+
+    }
+
+    #queryBtn {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+</style>
+
+<div class="container">
+    <h4>数据管理</h4>
+    <table id="targetTable">
+        <tr>
+            <td>
+                <label for="inputValue">商品编号</label>
+                <input type="text" class="form-control" id="inputValue1" name="input" style="width: 200px; height: 20px;">
+            </td>
+             <td>
+                <label for="timeValue">时间段</label>
+                <input type="date" id="startDateTime" name="startDateTime" value="@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+            <td>
+                <label for="timeValue"></label>
+                <input type="date" id="endDateTime" name="endDateTime" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="mb-3">
+                    <label for="companytype">所属公司</label>
+                    <select id="companytypeValue" name="companytype">
+                        <option>杭州和华电气工程有限公司</option>
+                        <option>浙江德源智能制造科技股份有限公司</option>
+                    </select>
+                </div>
+            </td>
+            <td>
+                <div class="mb-3">
+                    <label for="productFlg">是否成品</label>
+                    <select id="productFlgValue" name="productFlg">
+                        <option></option>
+                        <option>是</option>
+                        <option>否</option>
+                    </select>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <!-- 触发查询的按钮 -->
+                <button type="button" id="queryBtn">查询</button>
+            </td>
+            <td>
+                <!-- 导出Excel按钮 -->
+                <button type="button" id="exportBtn" style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">导出Excel</button>
+            </td>
+    </table>
+</div>
+
+<!-- 数据表格 -->
+<div class="table-responsive">
+    <table id="dataTable" class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>产品名称</th>
+                <th>产品规格型号</th>
+                <th>产品计量单位</th>
+                <th>商品编号</th>
+                <th>是否新产品</th>
+                <th>不含税平均单价</th>
+                <th>产品产量</th>
+                <th>产量金额</th>
+                <th>是否出口</th>
+                <th>销售产值</th>
+                <th>本月实际销售数量</th>
+                <th>开票销售数量</th>
+                <th>开票销售金额(不含税)</th>
+                <th>是否成品</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- 数据将通过JavaScript动态加载 -->
+        </tbody>
+    </table>
+</div>
+<!-- 分页信息显示 -->
+<div class="container mt-3">
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <span style="font-weight: bold; color: #2c3e50;">
+                总入库数量：<span id="totalTicketQuantity">0</span>
+            </span>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <span style="font-weight: bold; color: #2c3e50;">
+                总出库数量：<span id="totalProductQuantity">0</span>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- 分页控件 -->
+<nav aria-label="分页导航">
+    <ul id="pagination" class="pagination justify-content-center">
+        <!-- 分页按钮将通过JavaScript动态生成 -->
+    </ul>
+</nav>
+
+<div id="paginationInfo" class="text-center text-muted mt-2">
+    <!-- 分页信息将通过JavaScript动态更新 -->
+</div>
+
+@section Scripts {
+    <script>
+        // 绑定导出按钮事件
+        $('#exportBtn').click(function() {
+            exportToExcel();
+        });
+
+        function exportToExcel() {
+            // 获取当前筛选条件
+            const filterData = {
+                P29: $('#inputValue1').val() || '',
+                StartDate: $('#startDateTime').val() || '',
+                EndDate: $('#endDateTime').val() || '',
+                CompanyType: $('#companytypeValue').val() || '',
+                ProductFlgValue: $('#productFlgValue').val() || '',
+            };
+
+            // 创建表单提交数据到后端导出接口
+            const form = $('<form>')
+                .attr('method', 'post')
+                .attr('action', '/Inventory/ExportToExcel');
+
+            // 添加所有筛选条件
+            $.each(filterData, function(key, value) {
+                $('<input>')
+                    .attr('type', 'hidden')
+                    .attr('name', key)
+                    .val(value)
+                    .appendTo(form);
+            });
+
+            // 提交表单并移除
+            form.appendTo('body').submit().remove();
+        }
+
+        let currentPage = 1; 
+        const pageSize = 20;
+
+        $(document).ready(function() {
+
+            // 绑定筛选按钮事件（确保按钮ID正确）
+            $('#queryBtn').click(function() {
+                loadData(1);
+            });
+
+            // 绑定重置按钮事件（确保按钮ID正确）
+            $('#resetBtn').click(function() {
+                $('#filterForm')[0].reset();
+                loadData(1);
+            });
+
+            // 初始加载第一页数据
+            loadData(1);
+        });
+         const productFlgValue = document.getElementById('productFlgValue').value;
+        // 加载数据（增加详细调试）
+        function loadData(pageNumber) {
+            $('#tableBody').html('<tr><td colspan="13" class="text-center">加载中...</td></tr>');
+
+            const filterData = {
+                P29: $('#inputValue1').val() || '',
+                StartDate: $('#startDateTime').val() || '',
+                EndDate: $('#endDateTime').val() || '',
+                CompanyType: $('#companytypeValue').val() || ''
+            };
+            const productFlgValue = document.getElementById('productFlgValue').value
+            $.ajax({
+                url: `/Inventory/IndexSummary2?pageNumber=${pageNumber}&productFlgValue=${productFlgValue}`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(filterData),
+                dataType: 'json',
+                success: function(response) {
+                    console.log("服务器返回完整结构：", response);
+                    console.log("数据数组长度：", response.data ? response.data.length : "无Data属性");
+
+                    // 检查Data是否存在且为数组
+                    if (!Array.isArray(response.data)) {
+                        console.error("response.Data不是数组", response.data);
+                        $('#tableBody').html('<tr><td colspan="13" class="text-center text-danger">数据格式错误：未找到有效数据列表</td></tr>');
+                        return;
+                    }
+
+                    // 打印第一条数据的结构（关键调试）
+                    if (response.data.length > 0) {
+                        console.log("第一条数据字段：", Object.values(response.data[0]));
+                    }
+                    // 更新汇总值（关键：显示总入库数量）
+                        console.log("后端返回的汇总数据：", response.totalTicketQuantity);
+                        const totalTicketQuantity = response.totalTicketQuantity || 0;
+                        document.getElementById('totalTicketQuantity').textContent = `${totalTicketQuantity}`;
+                        const totalProductQuantity = response.totalProductQuantity || 0;
+                        document.getElementById('totalProductQuantity').textContent = `${totalProductQuantity}`;
+
+                    renderTable(response.data);
+                    updatePagination(response);
+                    currentPage = pageNumber;
+                },
+                error: function(xhr) {
+                    console.error('请求错误：', xhr);
+                    $('#tableBody').html(`<tr><td colspan="13" class="text-center text-danger">加载失败：${xhr.responseJSON?.Message || xhr.statusText}</td></tr>`);
+                }
+            });
+        }
+
+        // 渲染表格（核心修复：字段名匹配）
+        function renderTable(data) {
+            const tableBody = $("#tableBody");
+            tableBody.empty();
+
+            console.log("传入渲染的数据：", data);
+
+            if (!data || data.length === 0) {
+                tableBody.append("<tr><td colspan='13' class='text-center'>无匹配数据</td></tr>");
+                return;
+            }
+
+            // 遍历数据时使用控制器返回的实际字段名（区分大小写）
+            $.each(data, function(index, item) {
+                    
+                // 检查关键字段是否存在
+                const hasRequiredFields = item.materialName !== undefined &&
+                                         item.specification !== undefined &&
+                                         item.productCode !== undefined;
+                if (!hasRequiredFields) {
+                    console.warn(`第${index}条数据缺少关键字段：`, item.materialName);
+                    return true; // 跳过本条，继续下一条
+                }
+
+                const row = $("<tr>");
+                // 注意：这里的字段名必须与C#模型的属性名完全一致（区分大小写）
+                row.append($("<td>").text(item.materialName || ""));       // C#属性：MaterialName
+                row.append($("<td>").text(item.specification || ""));      // C#属性：Specification
+                row.append($("<td>").text(item.unit || ""));               // C#属性：Unit
+                row.append($("<td>").append(
+                    $("<a>")
+                        .attr("href", `/Inventory/Details?code=${encodeURIComponent(item.productCode || "")}`)
+                        .attr("target", "_blank")
+                        .text(item.productCode || "")                     // C#属性：ProductCode
+                ));
+                row.append($("<td>").text(item.newProduct || ""));         // C#属性：NewProduct
+                row.append($("<td>").text(item.unitPrice !== null ? item.unitPrice.toFixed(2) : "0.00")); // C#属性：UnitPrice
+                row.append($("<td>").text(item.totalStock !== null ? item.totalStock.toFixed(2) : "0.00")); // C#属性：TotalStock
+                row.append($("<td>").text(item.stockAmount !== null ? item.stockAmount.toFixed(2) : "0.00")); // C#属性：StockAmount
+                row.append($("<td>").text(item.exported || ""));           // C#属性：Exported
+                row.append($("<td>").text(item.ticketTotalAmount !== null ? item.ticketTotalAmount.toFixed(2) : "0.00")); // C#属性：TicketTotalAmount
+                row.append($("<td>").text(item.ticketQuantity !== null ? item.ticketQuantity.toFixed(2) : "0.00")); // C#属性：TicketQuantity
+                row.append($("<td>").text(item.productQuantity !== null ? item.productQuantity.toFixed(2) : "0.00")); // C#属性：ProductQuantity
+                row.append($("<td>").text(item.ticketAmount !== null ? item.ticketAmount.toFixed(2) : "0.00")); // C#属性：TicketAmount
+               row.append($("<td>").text(item.productFlg === "是" ? "是" : "否"));
+                tableBody.append(row);
+            });
+        }
+
+        // 更新分页控件（修复空值处理）
+        function updatePagination(paginationResult) {
+            const paginationContainer = $('#pagination');
+            const infoContainer = $('#paginationInfo');
+            paginationContainer.empty();
+
+            // 检查分页数据是否完整
+            if (!paginationResult) {
+                infoContainer.text("分页数据错误");
+                return;
+            }
+
+            const totalPages = paginationResult.totalPages || 0;
+            const currentPage = paginationResult.pageNumber || 1;
+            const totalRecords = paginationResult.totalItems || 0;
+
+            infoContainer.text(`显示第 ${currentPage} 页，共 ${totalPages} 页，总计 ${totalRecords} 条记录`);
+
+            // 上一页按钮
+            const prevBtn = $('<li class="page-item">')
+                .append($('<a class="page-link" href="#">上一页</a>'))
+                .addClass(currentPage === 1 ? 'disabled' : '');
+
+            prevBtn.click(function(e) {
+                e.preventDefault();
+                if (currentPage > 1) loadData(currentPage - 1);
+            });
+            paginationContainer.append(prevBtn);
+
+            // 页码按钮（修复边界处理）
+            const showFirstLast = totalPages > 5;
+            const startPage = showFirstLast ? Math.max(2, currentPage - 2) : 1;
+            const endPage = showFirstLast ? Math.min(totalPages - 1, currentPage + 2) : totalPages;
+
+            if (showFirstLast) {
+                addPageButton(1);
+                if (startPage > 2) paginationContainer.append($('<li class="page-item disabled"><span class="page-link">...</span></li>'));
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                addPageButton(i);
+            }
+
+            if (showFirstLast) {
+                if (endPage < totalPages - 1) paginationContainer.append($('<li class="page-item disabled"><span class="page-link">...</span></li>'));
+                addPageButton(totalPages);
+            }
+
+            // 下一页按钮
+            const nextBtn = $('<li class="page-item">')
+                .append($('<a class="page-link" href="#">下一页</a>'))
+                .addClass(currentPage >= totalPages ? 'disabled' : '');
+
+            nextBtn.click(function(e) {
+                e.preventDefault();
+                if (currentPage < totalPages) loadData(currentPage + 1);
+            });
+            paginationContainer.append(nextBtn);
+
+            // 辅助函数：添加页码按钮
+            function addPageButton(pageNum) {
+                const pageBtn = $('<li class="page-item">')
+                    .append($(`<a class="page-link" href="#">${pageNum}</a>`))
+                    .addClass(pageNum === currentPage ? 'active' : '');
+
+                pageBtn.click(function(e) {
+                    e.preventDefault();
+                    if (pageNum !== currentPage) loadData(pageNum);
+                });
+
+                paginationContainer.append(pageBtn);
+            }
+        }
+    </script>
+}

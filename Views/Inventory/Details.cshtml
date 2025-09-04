@@ -1,0 +1,160 @@
+﻿@model IEnumerable<dynamic>  // 因为传递的是匿名对象，使用dynamic类型
+<head>
+    <link rel="stylesheet" href="~/css/styles.css">
+</head>
+<style>
+    #targetTable {
+        border-collapse: separate;
+        border-spacing: 200px, 50px; /* 水平间距 20px，垂直间距 50px */
+        width: 100%;
+        text-align: center;
+    }
+
+    #printButton
+    {
+        background-color: #4CAF50; /* 绿色背景 */
+        color: white; /* 白色文字 */
+        padding: 10px 20px; /* 内边距 */
+        border: none; /* 无边框 */
+        border-radius: 5px; /* 圆角 */
+        cursor: pointer; /* 鼠标悬停时显示手型 */
+    }
+
+    .text-left {
+        text-align: left !important; /* 指定列内容居左 */
+    }
+
+    .text-left {
+        text-align: center; /* 指定列内容居左 */
+    }
+</style>
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        word-wrap: break-word;
+    }
+
+        /* 设置列宽 */
+        th:nth-child(1), td:nth-child(1) {
+            width: 7%;
+        }
+
+        th:nth-child(2), td:nth-child(2) {
+            width: 15%;
+        }
+
+        th:nth-child(3), td:nth-child(3) {
+            width: 15%;
+        }
+
+        th:nth-child(4), td:nth-child(4) {
+            width: 7%;
+        }
+
+        th:nth-child(5), td:nth-child(5) {
+            width: 12%;
+        }
+
+        th:nth-child(6), td:nth-child(6) {
+            width: 10%;
+        }
+</style>
+<style>
+    /* 使用 Flexbox */
+    .flex-container {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+    .flex-right-container1 {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .input-table-spacing {
+        margin-bottom: 20px;
+    }
+</style>
+
+
+<script>
+    function printAndHideButton() {
+    // 获取打印按钮元素
+    const printButton = document.getElementById('printButton');
+    // 隐藏按钮
+    printButton.style.display = 'none';
+    // 触发打印功能
+    window.print();
+    // 若需要在打印完成后恢复按钮显示，可以取消注释下面这行代码
+    // printButton.style.display = 'block';
+    }
+</script>
+<script>
+    // 监听打印前事件
+    window.addEventListener('beforeprint', function () {
+        // 隐藏打印时要隐藏的元素
+        document.getElementById('printButton').style.display = 'none';
+    });
+
+    // 监听打印后事件
+    window.addEventListener('afterprint', function () {
+        // 恢复打印时要隐藏的元素为显示状态
+        document.getElementById('printButton').style.display = 'block';
+    });
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<h4 class="text-center my-1; input-table-spacing" style="font-size: 15px; font-weight: normal;">成品出库单明细</h4>
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>规格</th>
+                <th>数量</th>
+                <th>单价</th>
+                <th>金额</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.P13</td>
+                    <td>@item.P15</td>
+                    <td>@item.P16</td>
+                    <td>@item.P17</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">
+        未找到符合条件的数据
+    </div>
+}
+<body class="p-8">
+    <div class="flex justify-between items-center">
+        <div class="flex items-center">
+            <label for="input10" class="mr-2">签收人：</label>
+        </div>
+        <div class="flex items-center">
+            <label for="input11" class="mr-2">签收意见：</label>
+        </div>
+        <div class="flex items-center">
+            <button id="printButton" onclick="window.print()">打印</button>
+        </div>
+    </div>
+</body>
+<div>
+    @*  <a asp-action="Index">返回列表</a> *@
+</div>

@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Data by Date</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <form asp-action="ExportByDate" asp-controller="Export" method="get" class="bg-white p-6 rounded shadow-md">
+        <table>
+            <tr>
+                <td>
+                    <div class="mb-4">
+                        <label for="startDate" class="block text-gray-700 font-bold mb-2">选择要导出数据的日期</label>
+                        <input type="month" id="startDate" name="startDate" value=@DateTime.Now.ToString("yyyy-MM")>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="mb-3">
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            导出
+        </button>
+    </form>
+
+    <form asp-action="ExportByTicket" asp-controller="Export" method="get" class="bg-white p-6 rounded shadow-md">
+        <table>
+            <tr>
+                <td>
+                    <div class="mb-4">
+                        <label for="startDate" class="block text-gray-700 font-bold mb-2">导出产值取数</label>
+                        <input type="month" id="startDate" name="startDate" value=@DateTime.Now.ToString("yyyy-MM")>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="mb-3">
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            导出
+        </button>
+    </form>
+
+    <form asp-action="ExportByWarehouse" asp-controller="Export" method="get" class="bg-white p-6 rounded shadow-md">
+        <table>
+            <tr>
+                <td>
+                    <div class="mb-4">
+                        <label for="startDate" class="block text-gray-700 font-bold mb-2">导出仓存</label>
+                        <input type="month" id="startDate" name="startDate" value=@DateTime.Now.ToString("yyyy-MM")>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="mb-3">
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            导出
+        </button>
+    </form>
+
+    <form asp-action="ExportByDirectoryClass" asp-controller="Export" method="get" class="bg-white p-6 rounded shadow-md">
+        <table>
+            <tr>
+                <td>
+                    <div class="mb-4">
+                        <label for="startDate" class="block text-gray-700 font-bold mb-2">导出商品目录</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="mb-3">
+                        <label for="companytype">所属公司</label>
+                        <select id="companytypeValue" name="companytype">
+                            <option>杭州和华电气工程有限公司</option>
+                            <option>浙江德源智能制造科技股份有限公司</option>
+                        </select>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            导出
+        </button>
+    </form>
+</body>
+</html>

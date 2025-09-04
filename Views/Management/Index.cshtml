@@ -1,0 +1,124 @@
+﻿@model InventoryManagement.Models.Inventory
+
+<h1>成品出入库管理系统</h1>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 flex justify-center items-center h-screen">
+    <div class="bg-white p-8 rounded shadow-md">
+        <!-- 导入Excel文件按钮 -->
+        @* <input type="file" id="excelFile" name="file" class="hidden">
+        <button type="button" onclick="document.getElementById('excelFile').click()"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-file-import mr-2"></i> 导入文件
+        </button> *@
+
+        <!-- 入库管理按钮 -->
+        <button id="excelFile"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-down mr-2"></i> 导入文件
+        </button>
+
+        <!-- 入库管理按钮 -->
+        <button id="incomingBtn"
+                class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-down mr-2"></i> 入库管理
+        </button>
+
+        <!-- 出库管理按钮 -->
+        <button id="outgoingBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 出库管理
+        </button>
+
+        <!-- 出入库详细管理按钮 -->
+        <button id="inoutDetailsBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 数据管理
+        </button>
+
+        <!-- 全部清除按钮 -->
+        <button id="deleteBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 删        除
+        </button>
+
+        <button id="exportBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 导出文件
+        </button>
+        @* <script>
+            document.getElementById('deleteBtn').addEventListener('click', function () {
+                // alert('确认删除？');
+            });
+        </script> *@
+
+    </div>
+
+    <script>
+        // 导入Excel文件功能
+        // document.getElementById('excelFile').addEventListener('change', function () {
+        //     if (this.files.length > 0) {
+        //         const formData = new FormData();
+        //         formData.append('file', this.files[0]);
+
+        //         fetch('/api/ExcelImport', {
+        //             method: 'POST',
+        //             body: formData
+        //         })
+        //            .then(response => response.text())
+        //            .then(data => alert(data))
+        //            .catch(error => alert('发生错误: ' + error));
+        //     }
+        // });
+        
+         // 上传文件管理功能（跳转页面）
+        document.getElementById('excelFile').addEventListener('click', function () {
+            window.location.href = '/UpLoad/Index';
+        });
+
+        // 入库管理功能（跳转页面）
+        document.getElementById('incomingBtn').addEventListener('click', function () {
+            window.location.href = '/Inbound/Index';
+        });
+
+         // 出库管理功能（跳转页面）
+        document.getElementById('outgoingBtn').addEventListener('click', function () {
+            // window.location.href = '/Outbound/Index';
+            window.location.href = '/Outbound/Index'
+        });
+
+         // 数据管理（跳转页面）
+        document.getElementById('inoutDetailsBtn').addEventListener('click', function () {
+            window.location.href = '/Inventory/Index';
+        });
+
+          // 删除（跳转页面）
+        document.getElementById('deleteBtn').addEventListener('click', function () {
+            window.location.href = '/DeleteExcel/Index';
+        });
+
+            // 导出（跳转页面）
+        document.getElementById('exportBtn').addEventListener('click', function () {
+            window.location.href = '/Export/Index';
+        });
+
+        //  // 删除功能
+        //  const deleteAllButton = document.getElementById('deleteBtn');
+        //  deleteAllButton.addEventListener('click', async () => {
+
+        //         const response = await fetch('/api/ExcelImport', {
+        //             method: 'DELETE',
+        //             headers: {
+        //                 'Content-Type': 'application/json'
+        //             }
+        //         }).then(response => response.text())
+        //            .then(data => alert(data))
+        //            .catch(error => alert('发生错误: ' + error));
+        // });
+    </script>
+</body>   

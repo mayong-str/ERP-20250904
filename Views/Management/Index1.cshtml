@@ -1,0 +1,50 @@
+﻿@model InventoryManagement.Models.Inventory
+
+<h1>成品出入库管理系统</h1>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 flex justify-center items-center h-screen">
+    <div class="bg-white p-8 rounded shadow-md">
+
+        <!-- 入库管理按钮 -->
+        <button id="incomingBtn"
+                class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-down mr-2"></i> 入库管理
+        </button>
+
+        <!-- 出库管理按钮 -->
+        <button id="outgoingBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 出库管理
+        </button>
+
+        <!-- 出入库详细管理按钮 -->
+        <button id="inoutDetailsBtn"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded flex items-center mb-4">
+            <i class="fas fa-arrow-circle-up mr-2"></i> 数据管理
+        </button>
+    </div>
+
+    <script>
+     
+        // 入库管理功能（跳转页面）
+        document.getElementById('incomingBtn').addEventListener('click', function () {
+            window.location.href = '/Inbound/Index';
+        });
+
+         // 出库管理功能（跳转页面）
+        document.getElementById('outgoingBtn').addEventListener('click', function () {
+            window.location.href = '/Outbound/Index';
+        });
+
+         // 出入库详细功能（跳转页面）
+        document.getElementById('inoutDetailsBtn').addEventListener('click', function () {
+            window.location.href = '/Inventory/Index';
+        });
+    </script>
+</body>   
